@@ -1205,7 +1205,7 @@ const ScanHealthPasses = () => {
                             <button
                                 type="button"
                                 onClick={handleReset}
-                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700"
+                                className="cursor-pointer flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700"
                             >
                                 <RefreshCw size={18} />
                                 Scan Health Pass Berikutnya
@@ -1216,7 +1216,7 @@ const ScanHealthPasses = () => {
                                 onClick={() =>
                                     navigate("/provider/redemptions")
                                 }
-                                className="flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50"
+                                className="cursor-pointer flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50"
                             >
                                 Lihat Riwayat Redemption
                                 <ArrowRight size={17} />

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -213,6 +213,8 @@ const formatRupiah = (
     }).format(amount);
 };
 
+const SERVICES_PER_PAGE = 6;
+
 const Home = () => {
     const navigate = useNavigate();
 
@@ -239,6 +241,12 @@ const Home = () => {
     const [categoryError, setCategoryError] = useState("");
 
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+    const [visibleCount, setVisibleCount] = useState(
+        SERVICES_PER_PAGE
+    );
+
+    const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         const token = sessionStorage.getItem(
@@ -447,7 +455,17 @@ const Home = () => {
                             .toUpperCase() === "ACTIVE"
                 );
 
-                setServices(activeServices);
+                const uniqueServices = activeServices.filter(
+                    (service, index, self) =>
+                        index ===
+                        self.findIndex(
+                            (item) =>
+                                item.name_service.trim().toLowerCase() ===
+                                service.name_service.trim().toLowerCase()
+                        )
+                );
+
+                setServices(uniqueServices);
             } catch (error) {
                 if (controller.signal.aborted) {
                     return;
@@ -545,6 +563,62 @@ const Home = () => {
             );
         });
     }, [services, searchKeyword]);
+
+    const visibleServices = useMemo(() => {
+        return filteredServices.slice(0, visibleCount);
+    }, [filteredServices, visibleCount]);
+
+    const hasMoreServices =
+        visibleCount < filteredServices.length;
+
+    useEffect(() => {
+        if (
+            loading ||
+            !hasMoreServices ||
+            !loadMoreRef.current
+        ) {
+            return;
+        }
+
+        const target = loadMoreRef.current;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting) {
+                    // Hentikan pengamatan sementara
+                    // agar tidak memicu update berulang.
+                    observer.unobserve(target);
+
+                    setVisibleCount((previous) =>
+                        Math.min(
+                            previous + SERVICES_PER_PAGE,
+                            filteredServices.length
+                        )
+                    );
+                }
+            },
+            {
+                root: null,
+                rootMargin: "200px 0px",
+                threshold: 0,
+            }
+        );
+
+        observer.observe(target);
+
+        return () => {
+            observer.disconnect();
+        };
+    }, [
+        loading,
+        hasMoreServices,
+        filteredServices.length,
+        visibleCount,
+    ]);
+
+    useEffect(() => {
+        setVisibleCount(SERVICES_PER_PAGE);
+    }, [searchKeyword, selectedCategory]);
 
     const displayedCategories = categories;
 
@@ -1016,7 +1090,7 @@ const Home = () => {
                         filteredServices.length >
                         0 && (
                             <div className="mt-4 space-y-5">
-                                {filteredServices.map(
+                                {visibleServices.map(
                                     (service) => (
                                         <article
                                             key={
@@ -1156,6 +1230,24 @@ const Home = () => {
                                             </div>
                                         </article>
                                     )
+                                )}
+
+                                {hasMoreServices && (
+                                    <div
+                                        ref={loadMoreRef}
+                                        className="flex justify-center py-5"
+                                    >
+                                        <div className="flex items-center gap-2 text-sm text-slate-400">
+                                            <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-200 border-t-blue-600" />
+                                            Memuat layanan lainnya...
+                                        </div>
+                                    </div>
+                                )}
+
+                                {!hasMoreServices && filteredServices.length > 0 && (
+                                    <p className="py-5 text-center text-xs text-slate-400">
+                                        Semua layanan sudah ditampilkan
+                                    </p>
                                 )}
                             </div>
                         )}

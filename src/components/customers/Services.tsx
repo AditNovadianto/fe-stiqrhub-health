@@ -351,7 +351,17 @@ const Services = () => {
                                 .toUpperCase() === "ACTIVE"
                     );
 
-                setServices(activeServices);
+                const uniqueServices = activeServices.filter(
+                    (service, index, self) =>
+                        index ===
+                        self.findIndex(
+                            (item) =>
+                                item.name_service.trim().toLowerCase() ===
+                                service.name_service.trim().toLowerCase()
+                        )
+                );
+
+                setServices(uniqueServices);
             } catch (error) {
                 if (controller.signal.aborted) {
                     return;
@@ -491,7 +501,6 @@ const Services = () => {
                 <div className="px-4 pb-3">
                     <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden">
                         {/* ALL SERVICES */}
-
                         <button
                             type="button"
                             onClick={() =>
