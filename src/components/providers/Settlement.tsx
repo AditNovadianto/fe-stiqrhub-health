@@ -31,6 +31,9 @@ import {
 } from "lucide-react";
 
 import { isTokenExpired } from "../../utils/auth";
+import SettlementHistory from "./SettlementHistory";
+
+import { isFrontOfficeProvider } from "../../utils/providerAccess";
 
 interface ProviderUser {
     id_provider?: number | string;
@@ -308,6 +311,8 @@ const Settlement = () => {
         providerName,
     } = useOutletContext<ProviderContext>();
 
+    const isFrontOffice = isFrontOfficeProvider();
+
     const rawContextId =
         providerUser?.id_provider ??
         providerUser?.provider?.id_provider;
@@ -350,6 +355,13 @@ const Settlement = () => {
     }, [navigate]);
 
     useEffect(() => {
+        if (isFrontOffice) {
+            setBalances([]);
+            setLoading(false);
+            setErrorMessage("");
+            return;
+        }
+
         const controller = new AbortController();
 
         const fetchBalances = async () => {
@@ -474,6 +486,7 @@ const Settlement = () => {
         providerId,
         refreshKey,
         redirectToLogin,
+        isFrontOffice,
     ]);
 
     useEffect(() => {
@@ -541,6 +554,37 @@ const Settlement = () => {
             (previous) => previous + 1
         );
     };
+
+    if (isFrontOffice) {
+        return (
+            <div className="flex min-h-[70vh] items-center justify-center bg-[#F8FAFF] p-6">
+                <div className="w-full max-w-lg rounded-3xl border border-blue-100 bg-white p-8 text-center shadow-sm">
+                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                        <ShieldCheck size={30} />
+                    </div>
+
+                    <h2 className="mt-5 text-xl font-bold text-slate-900">
+                        Akses Settlement Dibatasi
+                    </h2>
+
+                    <p className="mt-3 text-sm leading-6 text-slate-500">
+                        Fitur Settlement hanya tersedia untuk tim
+                        Finance. Akun Front Office belum memiliki
+                        hak akses untuk melihat informasi saldo
+                        dan riwayat settlement.
+                    </p>
+
+                    <button
+                        type="button"
+                        onClick={() => navigate("/provider/dashboard")}
+                        className="mt-6 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+                    >
+                        Kembali ke Dashboard
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-full bg-[#F8FAFF]">
@@ -1040,6 +1084,10 @@ const Settlement = () => {
                             </div>
                         </section>
                     </>
+                )}
+
+                {providerId && (
+                    <SettlementHistory providerId={providerId} />
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-blue-100 pt-5 text-xs text-slate-400">
